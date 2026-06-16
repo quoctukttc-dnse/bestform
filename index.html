@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="vi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bestform — Sales Report Builder</title>
-<!-- SheetJS for reading .xlsx files entirely in the browser -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
@@ -18,21 +17,20 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:16p
 h1{font-size:22px;font-weight:700}
 h2{font-size:15px;font-weight:600;margin-bottom:16px}
 .sub{color:var(--mut);font-size:13px;margin:6px 0 22px}
-.langbtns{display:flex;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
-.langbtns button{background:var(--card);color:var(--mut);border:0;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.langbtns{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+.langbtns button{background:var(--card);color:var(--mut);border:0;padding:8px 15px;font-size:13px;font-weight:600;cursor:pointer}
 .langbtns button.on{background:var(--acc);color:#0f1117}
 .grid{display:grid;gap:16px}
 .two{grid-template-columns:1fr 1fr}
 @media(max-width:880px){.two{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-/* upload zones */
 .uploads{grid-template-columns:1fr 1fr;margin-bottom:18px}
 .drop{background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;transition:.15s;cursor:pointer}
 .drop:hover,.drop.drag{border-color:var(--acc);background:var(--card2)}
 .drop .ico{font-size:30px}
 .drop .ttl{font-weight:600;margin:8px 0 4px}
 .drop .hint{font-size:12px;color:var(--mut)}
-.drop .file{font-size:12.5px;color:var(--est);margin-top:10px;word-break:break-all;min-height:18px}
+.drop .file{font-size:12px;color:var(--est);margin-top:10px;word-break:break-all;min-height:18px;text-align:left}
 .drop input{display:none}
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .btn{background:var(--acc);color:#0f1117;border:0;border-radius:9px;padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer}
@@ -40,14 +38,23 @@ h2{font-size:15px;font-weight:600;margin-bottom:16px}
 .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
 .msg{font-size:13px;margin:8px 0;min-height:18px}
 .msg.err{color:#f87171}.msg.ok{color:var(--est)}
-/* report */
 #report{display:none;margin-top:24px}
 .banner{background:linear-gradient(90deg,#1e2433,#1a1d29);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:10px;padding:14px 16px;font-size:13.5px;color:#cfd3e2;margin-bottom:22px}
 .banner b{color:var(--txt)}
-.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:22px}
+.warnbox{background:#2a2414;border:1px solid #4a3d18;border-left:3px solid var(--warn);border-radius:10px;padding:12px 15px;font-size:13px;color:#f3e6c0;margin-bottom:20px;display:none}
+/* filter bar */
+.filterbar{display:flex;gap:26px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:20px}
+.fgroup{display:flex;align-items:center;gap:10px}
+.flab{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--card2);color:var(--mut);border:0;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--acc);color:#0f1117}
+select{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;font-weight:600;cursor:pointer}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(178px,1fr));margin-bottom:22px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .kpi .lab{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
-.kpi .val{font-size:25px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .val{font-size:24px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
 .kpi .note{font-size:11px;color:var(--mut);margin-top:4px}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
 th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -60,7 +67,7 @@ tbody tr:hover{background:var(--card2)}
 .num{font-variant-numeric:tabular-nums}
 .chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .legend{font-size:12px;color:var(--mut);margin-top:12px}
-.brow{display:grid;grid-template-columns:108px 1fr;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
+.brow{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
 .blab{color:var(--mut);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bline{display:flex;align-items:center}
 .bbar{height:9px;border-radius:5px;margin:2px 0}
@@ -71,7 +78,7 @@ tbody tr:hover{background:var(--card2)}
 <body>
 <header>
   <div>
-    <h1 data-i="title">Bestform — Sales Report Builder</h1>
+    <h1 data-i="title">Bestform</h1>
     <div class="sub" data-i="subtitle"></div>
   </div>
   <div class="langbtns">
@@ -89,14 +96,14 @@ tbody tr:hover{background:var(--card2)}
     <div class="ttl" data-i="wh_title"></div>
     <div class="hint" data-i="wh_hint"></div>
     <div class="file" id="whFile"></div>
-    <input type="file" id="whInput" accept=".xlsx,.xls">
+    <input type="file" id="whInput" accept=".xlsx,.xls" multiple>
   </label>
   <label class="drop" id="dropWeb">
     <div class="ico">🛒</div>
     <div class="ttl" data-i="web_title"></div>
     <div class="hint" data-i="web_hint"></div>
     <div class="file" id="webFile"></div>
-    <input type="file" id="webInput" accept=".csv,.xlsx,.xls">
+    <input type="file" id="webInput" accept=".csv,.xlsx,.xls" multiple>
   </label>
 </div>
 
@@ -107,32 +114,37 @@ tbody tr:hover{background:var(--card2)}
 <div class="msg" id="msg"></div>
 
 <div id="report">
+  <div class="filterbar">
+    <div class="fgroup"><span class="flab" data-i="filt_channel"></span><div class="seg" id="segChannel"></div></div>
+    <div class="fgroup"><span class="flab" data-i="filt_period"></span><select id="selPeriod" onchange="onPeriod()"></select></div>
+  </div>
+
+  <div class="warnbox" id="warnPeriod"></div>
+
   <div class="grid kpis" id="kpis"></div>
 
-  <div class="grid two" style="margin-bottom:16px">
-    <div class="card">
-      <h2 data-i="chart1"></h2>
-      <div id="cUnits"></div>
-      <div class="legend"><span class="chip" style="background:var(--wh)"></span><span data-i="lg_wh"></span> &nbsp;&nbsp;<span class="chip" style="background:var(--web)"></span><span data-i="lg_web"></span> &nbsp;·&nbsp;<span data-i="lg_log"></span></div>
-    </div>
-    <div class="card">
-      <h2 data-i="chart2"></h2>
-      <div id="cRev"></div>
-      <div class="legend"><span class="chip" style="background:var(--web)"></span><span data-i="lg_webrev"></span> &nbsp;&nbsp;<span class="chip" style="background:var(--est)"></span><span data-i="lg_est"></span></div>
-    </div>
+  <div class="card" style="margin-bottom:16px">
+    <h2 data-i="chart_time"></h2>
+    <div id="cTime"></div>
+    <div class="legend"><span class="chip" style="background:var(--wh)"></span><span data-i="lg_units"></span> &nbsp;&nbsp;<span class="chip" style="background:var(--est)"></span><span data-i="lg_rev"></span></div>
   </div>
 
   <div class="card" style="margin-bottom:16px">
-    <h2 data-i="table_title"></h2>
+    <h2 data-i="chart_series"></h2>
+    <div id="cSeries"></div>
+    <div class="legend"><span class="chip" style="background:var(--wh)"></span><span data-i="lg_units"></span> &nbsp;&nbsp;<span class="chip" style="background:var(--est)"></span><span data-i="lg_rev"></span> &nbsp;·&nbsp;<span data-i="lg_top"></span></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2 id="tblTitle"></h2>
     <div class="tblwrap"><table id="tbl"><thead><tr>
       <th data-k="series" data-i="c_series"></th>
-      <th data-k="web_units" data-i="c_webu"></th>
-      <th data-k="web_rev" data-i="c_webr"></th>
+      <th data-k="units" data-i="c_units"></th>
+      <th data-k="rev" data-i="c_rev"></th>
       <th data-k="aup" data-i="c_aup"></th>
-      <th data-k="wh_units" data-i="c_whu"></th>
-      <th data-k="wh_skus" data-i="c_sku"></th>
-      <th data-k="wh_stock" data-i="c_stock"></th>
-      <th data-k="est_rev" data-i="c_est"></th>
+      <th data-k="b2c_units" data-i="c_b2c"></th>
+      <th data-k="b2b_units" data-i="c_b2b"></th>
+      <th data-k="stock" data-i="c_stock"></th>
       <th data-k="in_both" data-i="c_match"></th>
     </tr></thead><tbody></tbody></table></div>
   </div>
@@ -143,391 +155,386 @@ tbody tr:hover{background:var(--card2)}
 <div class="foot" data-i="footer"></div>
 
 <script>
-/* ============ i18n ============ */
+/* ============================ i18n ============================ */
 const I18N = {
   vi:{
     title:"Bestform — Công cụ lập báo cáo doanh số",
     subtitle:"Nhập file kho và file website để tạo báo cáo — xử lý hoàn toàn trong trình duyệt, dữ liệu không được gửi đi đâu.",
-    intro:"<b>Cách hoạt động:</b> khóa kết nối giữa hai file là <b>dòng sản phẩm (série)</b>. Trường « Fournisseur du produit » trên website tương ứng với cột « Série » của file kho (đã chuẩn hóa hoa/thường và dấu). Tên từng mặt hàng không trùng tuyệt đối, nhưng dòng sản phẩm + màu + kiểu là cầu nối đáng tin cậy.",
-    wh_title:"File KHO (nhập – xuất kho)",
-    wh_hint:"Excel .xlsx — số lượng, tất cả kênh (B2C + B2B). Nhấp hoặc kéo thả.",
-    web_title:"File WEBSITE",
-    web_hint:"Bản xuất .csv hoặc .xlsx — doanh số B2C trực tuyến (€). Nhấp hoặc kéo thả.",
-    run:"Tạo báo cáo",
-    download:"Tải báo cáo (CSV)",
-    chart1:"Số lượng xuất kho so với bán website — Top 14 dòng sản phẩm",
-    chart2:"Doanh thu website so với doanh thu ước tính mọi kênh — Top 14 (€)",
-    lg_wh:"Xuất kho (mọi kênh)", lg_web:"Web B2C", lg_log:"thang log",
-    lg_webrev:"DT website", lg_est:"DT ước tính mọi kênh",
-    table_title:"Bảng đối chiếu theo dòng sản phẩm (nhấp tiêu đề cột để sắp xếp)",
-    c_series:"Dòng SP", c_webu:"SL web", c_webr:"DT web €", c_aup:"Đơn giá TB €",
-    c_whu:"SL kho", c_sku:"Số SKU", c_stock:"Tồn kho", c_est:"DT ước tính €", c_match:"Kết nối",
-    notes:"<b>Lưu ý khi đọc số:</b> (1) Hai file có thể khác kỳ thời gian — hãy kiểm tra trước khi so sánh. (2) Cột « Ventes totales » của file kho là <b>SỐ LƯỢNG cái</b> (không phải tiền); của website là <b>tiền €</b>. (3) Sản lượng xuất kho lớn hơn nhiều so với website → phần lớn doanh thu đến từ kênh B2B. (4) « DT ước tính » áp đơn giá bán lẻ website lên số lượng xuất kho → là giá trị quy đổi theo <b>giá bán lẻ (đã gồm thuế)</b>; giá bán buôn B2B thực tế thấp hơn, nên đây chỉ là cận trên để tham khảo.",
+    intro:"<b>Cách hoạt động:</b> khóa kết nối giữa hai nguồn là <b>dòng sản phẩm (série)</b>. Trường « Fournisseur du produit » trên website tương ứng với cột « Série » của file kho (đã chuẩn hóa hoa/thường và dấu). Có thể nhập <b>nhiều file</b> mỗi loại; công cụ đọc kỳ thời gian từ tên file để so sánh theo tháng.",
+    wh_title:"File KHO (nhập – xuất kho)", wh_hint:"Excel .xlsx — số lượng, tất cả kênh. Có thể chọn nhiều file.",
+    web_title:"File WEBSITE", web_hint:"Bản xuất .csv hoặc .xlsx — doanh số B2C trực tuyến (€). Có thể chọn nhiều file.",
+    run:"Tạo báo cáo", download:"Tải báo cáo (CSV)",
+    filt_channel:"Kênh", filt_period:"Kỳ",
+    ch_all:"Tất cả kênh", ch_b2c:"B2C (website)", ch_b2b:"B2B (suy ra)",
+    period_all:"Tất cả kỳ",
+    chart_time:"So sánh theo thời gian — số lượng & doanh thu theo kỳ",
+    chart_series:"Phân tích theo dòng sản phẩm — số lượng & doanh thu",
+    lg_units:"Số lượng (cái)", lg_rev:"Doanh thu (€)", lg_top:"Top 14", lg_log:"thang log",
+    c_series:"Dòng SP", c_units:"Số lượng", c_rev:"Doanh thu €", c_aup:"Đơn giá TB €",
+    c_b2c:"SL B2C", c_b2b:"SL B2B", c_stock:"Tồn kho", c_match:"Kết nối",
+    tbl_title:"Bảng đối chiếu — kênh: {ch} · kỳ: {pd} (nhấp tiêu đề cột để sắp xếp)",
+    notes:"<b>Lưu ý khi đọc số:</b> (1) Cột « Ventes totales » của file kho là <b>SỐ LƯỢNG cái</b>, của website là <b>tiền €</b>. (2) <b>B2C</b> = doanh số website; <b>B2B</b> = số lượng kho trừ số lượng website (suy ra, cùng kỳ + cùng dòng SP); <b>Tất cả kênh</b> = số lượng file kho. (3) Doanh thu cho « Tất cả kênh » và « B2B » là <b>ước tính</b> = đơn giá bán lẻ website × số lượng → là cận trên (giá bán buôn B2B thực tế thấp hơn). Chỉ doanh thu B2C là số thực.",
     footer:"Công cụ tĩnh — triển khai được trên GitHub Pages. Mọi xử lý diễn ra cục bộ trong trình duyệt.",
-    badge_both:"cả 2 file", badge_no:"chỉ có kho",
-    kpi:["Doanh thu website","Số lượng xuất kho","Web / tổng xuất kho","DT ước tính mọi kênh","Dòng SP được kết nối","Tổng tồn kho"],
-    kpi_note:["doanh số B2C trực tuyến","tổng doanh số B2C + B2B","tỷ trọng kênh web","SL kho × đơn giá web (cận trên)","có mặt trong cả 2 file","tổng tồn kho hiện có"],
+    badge_both:"cả 2 nguồn", badge_no:"chỉ có kho",
+    kpi:["Số lượng","Doanh thu","Đơn giá TB","Số dòng SP","Tồn kho","Tỷ trọng B2C"],
+    kpi_note_units:"kênh đang chọn", kpi_rev_real:"doanh số thực", kpi_rev_est:"ước tính (cận trên)",
+    kpi_note:["","","€/cái","có phát sinh","tổng tồn kho","SL web / SL kho"],
     pieces:"cái",
-    msg_need:"Vui lòng nhập cả hai file để tiếp tục.",
+    warn_period:"⚠ Kỳ website và kỳ kho hiện <b>không trùng nhau</b> ({wp} so với {hp}). Vì vậy con số <b>B2B suy ra</b> và <b>doanh thu ước tính</b> chỉ mang tính tham khảo. Để chính xác, hãy nhập file kho và file website của <b>cùng một kỳ</b>.",
+    msg_need:"Nhập ít nhất một file (kho hoặc website) để tiếp tục.",
     msg_wh_err:"Không đọc được file kho: không tìm thấy sheet có cột « Série » và « Ventes totales ».",
     msg_web_err:"Không đọc được file website: không tìm thấy cột « Fournisseur du produit » / « Articles nets vendus » / « Ventes totales ».",
-    msg_ok:"Đã tạo báo cáo: phân tích {n} dòng sản phẩm."
+    msg_ok:"Đã tạo báo cáo: {n} dòng sản phẩm · {p} kỳ."
   },
   fr:{
     title:"Bestform — Générateur de rapport de ventes",
     subtitle:"Importez le fichier d'entrepôt et le fichier du site web pour générer un rapport — traitement à 100 % dans votre navigateur, aucune donnée n'est envoyée.",
-    intro:"<b>Fonctionnement :</b> le lien entre les deux fichiers est la <b>série (modèle)</b>. Le champ « Fournisseur du produit » du site web correspond à la colonne « Série » de l'entrepôt (normalisation casse et accents). Les noms d'articles ne sont pas identiques, mais la série + couleur + type constitue un lien fiable.",
-    wh_title:"Fichier ENTREPÔT (entrées – sorties de stock)",
-    wh_hint:"Excel .xlsx — quantités, tous canaux (B2C + B2B). Cliquez ou déposez.",
-    web_title:"Fichier SITE WEB",
-    web_hint:"Export .csv ou .xlsx — ventes B2C en ligne (montant €). Cliquez ou déposez.",
-    run:"Générer le rapport",
-    download:"Télécharger le rapport (CSV)",
-    chart1:"Quantités sorties d'entrepôt vs. ventes web — Top 14 séries",
-    chart2:"CA web vs. CA estimé tous canaux — Top 14 séries (€)",
-    lg_wh:"Sorties entrepôt (tous canaux)", lg_web:"Web B2C", lg_log:"échelle log",
-    lg_webrev:"CA web", lg_est:"CA estimé tous canaux",
-    table_title:"Tableau de rapprochement par série (cliquez un en-tête pour trier)",
-    c_series:"Série", c_webu:"Qté web", c_webr:"CA web €", c_aup:"Prix moy. €",
-    c_whu:"Qté entrepôt", c_sku:"Nb SKU", c_stock:"Stock", c_est:"CA estimé €", c_match:"Lien",
-    notes:"<b>À lire :</b> (1) Les deux fichiers peuvent couvrir des périodes différentes — vérifiez avant de comparer. (2) « Ventes totales » de l'entrepôt = <b>QUANTITÉS</b> (pas des €) ; du site = <b>montant €</b>. (3) Les sorties d'entrepôt dépassent largement le web → l'essentiel du CA vient du canal B2B. (4) Le « CA estimé » applique le prix de détail web aux quantités entrepôt → valeur en <b>prix de détail TTC</b>, le prix de gros B2B réel est plus bas — à prendre comme borne haute.",
-    footer:"Outil statique — déployable sur GitHub Pages. Traitement local dans le navigateur.",
-    badge_both:"2 fichiers", badge_no:"entrepôt seul",
-    kpi:["CA site web","Qté sorties entrepôt","Web / total entrepôt","CA estimé tous canaux","Séries liées","Stock total"],
-    kpi_note:["ventes B2C en ligne","toutes ventes B2C + B2B","part du web","qté entrepôt × prix web (borne haute)","présentes dans les 2 fichiers","Stock entrepôt total"],
-    pieces:"pièces",
-    msg_need:"Importez les deux fichiers pour continuer.",
-    msg_wh_err:"Fichier entrepôt illisible : impossible de trouver une feuille avec les colonnes « Série » et « Ventes totales ».",
-    msg_web_err:"Fichier site web illisible : colonnes « Fournisseur du produit » / « Articles nets vendus » / « Ventes totales » introuvables.",
-    msg_ok:"Rapport généré : {n} séries analysées."
+    intro:"<b>Fonctionnement :</b> le lien entre les deux sources est la <b>série (modèle)</b>. Le champ « Fournisseur du produit » du site web correspond à la colonne « Série » de l'entrepôt (normalisation casse et accents). Vous pouvez importer <b>plusieurs fichiers</b> par type ; l'outil lit la période depuis le nom du fichier pour comparer par mois.",
+    wh_title:"Fichier ENTREPÔT (entrées – sorties)", wh_hint:"Excel .xlsx — quantités, tous canaux. Plusieurs fichiers possibles.",
+    web_title:"Fichier SITE WEB", web_hint:"Export .csv ou .xlsx — ventes B2C en ligne (€). Plusieurs fichiers possibles.",
+    run:"Générer le rapport", download:"Télécharger le rapport (CSV)",
+    filt_channel:"Canal", filt_period:"Période",
+    ch_all:"Tous canaux", ch_b2c:"B2C (site)", ch_b2b:"B2B (déduit)",
+    period_all:"Toutes périodes",
+    chart_time:"Comparaison dans le temps — quantité & chiffre d'affaires par période",
+    chart_series:"Analyse par série — quantité & chiffre d'affaires",
+    lg_units:"Quantité (pcs)", lg_rev:"CA (€)", lg_top:"Top 14", lg_log:"échelle log",
+    c_series:"Série", c_units:"Quantité", c_rev:"CA €", c_aup:"Prix moy. €",
+    c_b2c:"Qté B2C", c_b2b:"Qté B2B", c_stock:"Stock", c_match:"Lien",
+    tbl_title:"Tableau de rapprochement — canal : {ch} · période : {pd} (cliquez un en-tête pour trier)",
+    notes:"<b>À lire :</b> (1) « Ventes totales » de l'entrepôt = <b>QUANTITÉS</b>, du site = <b>montant €</b>. (2) <b>B2C</b> = ventes du site ; <b>B2B</b> = quantité entrepôt moins quantité site (déduit, même période + même série) ; <b>Tous canaux</b> = quantité entrepôt. (3) Le CA pour « Tous canaux » et « B2B » est <b>estimé</b> = prix de détail web × quantité → borne haute (le prix de gros B2B réel est plus bas). Seul le CA B2C est réel.",
+    footer:"Outil statique — déployable sur GitHub Pages. Tout le traitement se fait localement dans le navigateur.",
+    badge_both:"2 sources", badge_no:"entrepôt seul",
+    kpi:["Quantité","Chiffre d'affaires","Prix moyen","Nb de séries","Stock","Part B2C"],
+    kpi_note_units:"canal sélectionné", kpi_rev_real:"CA réel", kpi_rev_est:"estimé (borne haute)",
+    kpi_note:["","","€/pièce","avec ventes","stock total","qté web / qté entrepôt"],
+    pieces:"pcs",
+    warn_period:"⚠ Les périodes du site et de l'entrepôt <b>ne coïncident pas</b> ({wp} contre {hp}). Les valeurs <b>B2B déduit</b> et <b>CA estimé</b> sont donc indicatives. Pour plus de précision, importez l'entrepôt et le site sur la <b>même période</b>.",
+    msg_need:"Importez au moins un fichier (entrepôt ou site) pour continuer.",
+    msg_wh_err:"Fichier entrepôt illisible : aucune feuille avec les colonnes « Série » et « Ventes totales ».",
+    msg_web_err:"Fichier site illisible : colonnes « Fournisseur du produit » / « Articles nets vendus » / « Ventes totales » introuvables.",
+    msg_ok:"Rapport généré : {n} séries · {p} période(s)."
   },
   en:{
     title:"Bestform — Sales Report Builder",
     subtitle:"Import the warehouse file and the website file to generate a report — runs 100% in your browser, no data is uploaded.",
-    intro:"<b>How it works:</b> the link between the two files is the <b>series (model)</b>. The website field “Product vendor / Fournisseur du produit” matches the warehouse “Série” column (case/accent-normalized). Item names are not identical, but series + colour + type is a reliable bridge.",
-    wh_title:"WAREHOUSE file (stock in/out)",
-    wh_hint:"Excel .xlsx — quantities, all channels (B2C + B2B). Click or drop.",
-    web_title:"WEBSITE file",
-    web_hint:"Export .csv or .xlsx — online B2C sales (€ amount). Click or drop.",
-    run:"Generate report",
-    download:"Download report (CSV)",
-    chart1:"Warehouse units shipped vs. web sales — Top 14 series",
-    chart2:"Web revenue vs. estimated all-channel revenue — Top 14 series (€)",
-    lg_wh:"Warehouse out (all channels)", lg_web:"Web B2C", lg_log:"log scale",
-    lg_webrev:"Web revenue", lg_est:"Estimated all-channel revenue",
-    table_title:"Per-series reconciliation table (click a header to sort)",
-    c_series:"Series", c_webu:"Web qty", c_webr:"Web rev €", c_aup:"Avg price €",
-    c_whu:"WH qty", c_sku:"# SKU", c_stock:"Stock", c_est:"Est. rev €", c_match:"Link",
-    notes:"<b>Read carefully:</b> (1) The two files may cover different periods — check before comparing. (2) Warehouse “Ventes totales” = <b>QUANTITIES</b> (not €); website = <b>€ amount</b>. (3) Warehouse outflow is far larger than web → most revenue comes from the B2B channel. (4) “Estimated revenue” applies the web retail price to warehouse quantities → a <b>retail (incl. tax) equivalent</b>; real B2B wholesale price is lower, so treat it as an upper bound.",
+    intro:"<b>How it works:</b> the link between the two sources is the <b>series (model)</b>. The website field “Product vendor / Fournisseur du produit” matches the warehouse “Série” column (case/accent-normalized). You can import <b>multiple files</b> per type; the tool reads the period from each filename to compare month over month.",
+    wh_title:"WAREHOUSE file (stock in/out)", wh_hint:"Excel .xlsx — quantities, all channels. Multiple files allowed.",
+    web_title:"WEBSITE file", web_hint:"Export .csv or .xlsx — online B2C sales (€). Multiple files allowed.",
+    run:"Generate report", download:"Download report (CSV)",
+    filt_channel:"Channel", filt_period:"Period",
+    ch_all:"All channels", ch_b2c:"B2C (web)", ch_b2b:"B2B (derived)",
+    period_all:"All periods",
+    chart_time:"Comparison over time — quantity & revenue by period",
+    chart_series:"Breakdown by series — quantity & revenue",
+    lg_units:"Quantity (pcs)", lg_rev:"Revenue (€)", lg_top:"Top 14", lg_log:"log scale",
+    c_series:"Series", c_units:"Quantity", c_rev:"Revenue €", c_aup:"Avg price €",
+    c_b2c:"B2C qty", c_b2b:"B2B qty", c_stock:"Stock", c_match:"Link",
+    tbl_title:"Reconciliation table — channel: {ch} · period: {pd} (click a header to sort)",
+    notes:"<b>Read carefully:</b> (1) Warehouse “Ventes totales” = <b>QUANTITIES</b>, website = <b>€ amount</b>. (2) <b>B2C</b> = website sales; <b>B2B</b> = warehouse quantity minus website quantity (derived, same period + same series); <b>All channels</b> = warehouse quantity. (3) Revenue for “All channels” and “B2B” is <b>estimated</b> = web retail price × quantity → an upper bound (real B2B wholesale price is lower). Only B2C revenue is actual.",
     footer:"Static tool — deployable on GitHub Pages. All processing happens locally in the browser.",
-    badge_both:"both files", badge_no:"warehouse only",
-    kpi:["Website revenue","Warehouse units out","Web / warehouse total","Estimated all-channel rev.","Linked series","Total stock"],
-    kpi_note:["online B2C sales","all B2C + B2B sales","web share","WH qty × web price (upper bound)","present in both files","total warehouse stock"],
+    badge_both:"both sources", badge_no:"warehouse only",
+    kpi:["Quantity","Revenue","Avg price","# series","Stock","B2C share"],
+    kpi_note_units:"selected channel", kpi_rev_real:"actual sales", kpi_rev_est:"estimated (upper bound)",
+    kpi_note:["","","€/unit","with sales","total stock","web qty / WH qty"],
     pieces:"pcs",
-    msg_need:"Import both files to continue.",
-    msg_wh_err:"Warehouse file unreadable: could not find a sheet with “Série” and “Ventes totales” columns.",
+    warn_period:"⚠ The website and warehouse periods <b>do not overlap</b> ({wp} vs {hp}). So the <b>derived B2B</b> and <b>estimated revenue</b> figures are indicative only. For accuracy, import warehouse and website files for the <b>same period</b>.",
+    msg_need:"Import at least one file (warehouse or website) to continue.",
+    msg_wh_err:"Warehouse file unreadable: no sheet with “Série” and “Ventes totales” columns.",
     msg_web_err:"Website file unreadable: columns “Product vendor” / “Net items sold” / “Total sales” not found.",
-    msg_ok:"Report generated: {n} series analyzed."
+    msg_ok:"Report generated: {n} series · {p} period(s)."
   }
 };
 let lang = localStorage.getItem('bf_lang') || 'vi';
 function t(){return I18N[lang];}
 function applyLang(){
   document.documentElement.lang=lang;
-  document.getElementById('btnVI').classList.toggle('on',lang==='vi');
-  document.getElementById('btnFR').classList.toggle('on',lang==='fr');
-  document.getElementById('btnEN').classList.toggle('on',lang==='en');
-  document.querySelectorAll('[data-i]').forEach(el=>{
-    const v=t()[el.dataset.i];
-    if(v!=null) el.innerHTML=v;
-  });
-  if(report) render(); // re-render report if it exists
+  ['VI','FR','EN'].forEach(c=>document.getElementById('btn'+c).classList.toggle('on',lang===c.toLowerCase()));
+  document.querySelectorAll('[data-i]').forEach(el=>{const v=t()[el.dataset.i];if(v!=null)el.innerHTML=v;});
+  if(model){ buildChannelSeg(); buildPeriodSel(); render(); }
 }
 function setLang(l){lang=l;localStorage.setItem('bf_lang',l);applyLang();}
 
-/* ============ helpers ============ */
-function norm(s){
-  if(s==null) return "";
-  return s.toString().normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-}
-// Parse a number that might be "1234.56", "1 234,56", "1.234,56", "-63.34"
+/* ============================ helpers ============================ */
+function norm(s){if(s==null)return"";return s.toString().normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
 function parseNum(v){
-  if(typeof v==='number') return v;
-  if(v==null) return 0;
-  let s=v.toString().trim().replace(/\s/g,'').replace(/[^\d.,-]/g,'');
-  if(s==='') return 0;
-  const hasDot=s.includes('.'), hasComma=s.includes(',');
-  if(hasDot&&hasComma){
-    // last separator is the decimal one
-    if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',','.');
-    else s=s.replace(/,/g,'');
-  } else if(hasComma){
-    s=s.replace(',','.'); // assume comma decimal
-  }
-  const n=parseFloat(s);
-  return isNaN(n)?0:n;
+  if(typeof v==='number')return v; if(v==null)return 0;
+  let s=v.toString().trim().replace(/\s/g,'').replace(/[^\d.,-]/g,''); if(s==='')return 0;
+  const d=s.includes('.'),c=s.includes(',');
+  if(d&&c){ if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',','.'); else s=s.replace(/,/g,''); }
+  else if(c) s=s.replace(',','.');
+  const n=parseFloat(s); return isNaN(n)?0:n;
 }
-const fmt=n=>n==null?'—':Math.round(n).toLocaleString(lang==='fr'?'fr-FR':'en-US');
+const fmt=n=>n==null?'—':Math.round(n).toLocaleString(lang==='en'?'en-US':'fr-FR');
 
-/* ============ CSV parser (handles quotes, delimiter detection) ============ */
+// derive a period {key,label,start} from a filename
+function parsePeriod(filename){
+  const b=filename.replace(/\.[^.]+$/,'');
+  let m=b.match(/(\d{4})(\d{2})[ _-]+(\d{4})(\d{2})(?!\d)/); // 202603_202604
+  if(m) return {key:m[1]+'-'+m[2], start:m[1]+m[2], label:m[2]+'–'+m[4]+'/'+(m[1]===m[3]?m[1]:m[1]+'-'+m[3])};
+  m=b.match(/(\d{4})-(\d{2})-\d{2}\s*[-–]\s*(\d{4})-(\d{2})-\d{2}/); // 2026-05-01 - 2026-05-31
+  if(m) return {key:m[1]+'-'+m[2], start:m[1]+m[2], label:(m[2]===m[4]?m[2]:m[2]+'–'+m[4])+'/'+m[1]};
+  m=b.match(/(\d{4})[-_.](\d{2})(?!\d)/); // 2026-05
+  if(m) return {key:m[1]+'-'+m[2], start:m[1]+m[2], label:m[2]+'/'+m[1]};
+  m=b.match(/(\d{4})(\d{2})(?!\d)/); // 202605
+  if(m) return {key:m[1]+'-'+m[2], start:m[1]+m[2], label:m[2]+'/'+m[1]};
+  return {key:b.slice(0,18), start:'999999', label:b.slice(0,18)};
+}
+
+/* ============================ CSV parser ============================ */
 function parseCSV(text){
-  text=text.replace(/^﻿/,''); // strip BOM
-  // detect delimiter from first line
-  const firstLine=text.slice(0,text.indexOf('\n')<0?text.length:text.indexOf('\n'));
-  const delim = (firstLine.split(';').length>firstLine.split(',').length)?';':',';
+  text=text.replace(/^﻿/,'');
+  const nl=text.indexOf('\n'); const fl=text.slice(0,nl<0?text.length:nl);
+  const delim=(fl.split(';').length>fl.split(',').length)?';':',';
   const rows=[];let row=[],cur='',q=false;
-  for(let i=0;i<text.length;i++){
-    const c=text[i];
-    if(q){
-      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; }
-      else cur+=c;
-    } else {
-      if(c==='"') q=true;
-      else if(c===delim){row.push(cur);cur='';}
-      else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';}
-      else if(c==='\r'){}
-      else cur+=c;
-    }
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else { if(c==='"')q=true; else if(c===delim){row.push(cur);cur='';} else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(c==='\r'){} else cur+=c; }
   }
   if(cur!==''||row.length){row.push(cur);rows.push(row);}
-  if(!rows.length) return [];
+  if(!rows.length)return[];
   const hdr=rows[0].map(h=>h.trim());
-  return rows.slice(1).filter(r=>r.some(c=>c.trim()!=='')).map(r=>{
-    const o={}; hdr.forEach((h,i)=>o[h]=r[i]!==undefined?r[i]:''); return o;
-  });
+  return rows.slice(1).filter(r=>r.some(c=>c.trim()!=='')).map(r=>{const o={};hdr.forEach((h,i)=>o[h]=r[i]!==undefined?r[i]:'');return o;});
 }
 
-/* ============ column finders ============ */
-function findCol(headers, patterns){
-  for(const p of patterns){
-    const idx=headers.findIndex(h=>p.test(norm(h)));
-    if(idx>=0) return idx;
-  }
-  return -1;
-}
+/* ============================ column finders ============================ */
+function findCol(headers,pats){for(const p of pats){const i=headers.findIndex(h=>p.test(norm(h)));if(i>=0)return i;}return -1;}
 const WEB_SERIES=[/^fournisseur du produit$/,/^product vendor$/,/^fournisseur$/,/^vendor$/];
 const WEB_UNITS=[/^articles nets vendus$/,/^net items sold$/,/^net quantity$/,/^quantite nette$/];
 const WEB_REV=[/^ventes totales$/,/^total sales$/];
 const WEB_NET=[/^ventes nettes$/,/^net sales$/];
 
-/* ============ readers ============ */
-function readWebsite(file){
-  return new Promise((resolve,reject)=>{
-    const ext=file.name.toLowerCase().split('.').pop();
-    const fr=new FileReader();
-    fr.onload=e=>{
-      try{
-        let records;
-        if(ext==='csv'){ records=parseCSV(e.target.result); }
-        else{
-          const wb=XLSX.read(e.target.result,{type:'array'});
-          const sh=wb.Sheets[wb.SheetNames[0]];
-          records=XLSX.utils.sheet_to_json(sh,{defval:''});
-        }
-        if(!records.length) return reject('empty');
-        const headers=Object.keys(records[0]);
-        const ks=headers[findCol(headers,WEB_SERIES)];
-        const ku=headers[findCol(headers,WEB_UNITS)];
-        let kr=headers[findCol(headers,WEB_REV)];
-        if(!kr) kr=headers[findCol(headers,WEB_NET)];
-        if(!ks||!ku||!kr) return reject('cols');
-        const map={};
-        records.forEach(r=>{
-          const key=norm(r[ks]); if(!key) return;
-          if(!map[key]) map[key]={series:r[ks].toString().trim(),u:0,rev:0,p:0};
-          map[key].u+=parseNum(r[ku]);
-          map[key].rev+=parseNum(r[kr]);
-          map[key].p++;
-        });
-        resolve(map);
-      }catch(err){reject(err);}
-    };
-    fr.onerror=()=>reject('read');
-    if(ext==='csv') fr.readAsText(file); else fr.readAsArrayBuffer(file);
-  });
+/* ============================ readers ============================ */
+function readWebsite(file){return new Promise((resolve,reject)=>{
+  const ext=file.name.toLowerCase().split('.').pop(); const fr=new FileReader();
+  fr.onload=e=>{ try{
+    let records;
+    if(ext==='csv') records=parseCSV(e.target.result);
+    else { const wb=XLSX.read(e.target.result,{type:'array'}); records=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}); }
+    if(!records.length) return reject('empty');
+    const H=Object.keys(records[0]);
+    const ks=H[findCol(H,WEB_SERIES)], ku=H[findCol(H,WEB_UNITS)];
+    let kr=H[findCol(H,WEB_REV)]; if(!kr) kr=H[findCol(H,WEB_NET)];
+    if(!ks||!ku||!kr) return reject('cols');
+    const map={};
+    records.forEach(r=>{const key=norm(r[ks]); if(!key)return; if(!map[key])map[key]={series:r[ks].toString().trim(),u:0,rev:0};
+      map[key].u+=parseNum(r[ku]); map[key].rev+=parseNum(r[kr]);});
+    resolve(map);
+  }catch(err){reject(err);} };
+  fr.onerror=()=>reject('read');
+  if(ext==='csv') fr.readAsText(file); else fr.readAsArrayBuffer(file);
+});}
+
+function readWarehouse(file){return new Promise((resolve,reject)=>{
+  const fr=new FileReader();
+  fr.onload=e=>{ try{
+    const wb=XLSX.read(e.target.result,{type:'array'});
+    let best=null;
+    for(const name of wb.SheetNames){
+      const aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});
+      for(let r=0;r<Math.min(aoa.length,15);r++){
+        const cells=aoa[r].map(c=>norm(c));
+        if(cells.some(c=>/^s[ée]?rie$/.test(c)||c==='serie') && cells.some(c=>c==='ventes totales')){ best={aoa,hr:r}; break; }
+      }
+      if(best)break;
+    }
+    if(!best) return reject('sheet');
+    const H=best.aoa[best.hr].map(c=>norm(c));
+    const col=(pats)=>{for(const p of pats){const i=H.findIndex(h=>p.test(h));if(i>=0)return i;}return -1;};
+    const iS=col([/^serie$/,/^série$/,/serie/]), iU=col([/^ventes totales$/]), iSt=col([/stock/]);
+    const map={};
+    for(let r=best.hr+1;r<best.aoa.length;r++){const row=best.aoa[r];
+      if(row[iS]==null||row[iS].toString().trim()==='')continue;
+      const key=norm(row[iS]); if(!map[key])map[key]={series:row[iS].toString().trim(),u:0,stock:0,sku:0};
+      map[key].u+= iU>=0?parseNum(row[iU]):0; map[key].stock+= iSt>=0?parseNum(row[iSt]):0; map[key].sku++;
+    }
+    resolve(map);
+  }catch(err){reject(err);} };
+  fr.onerror=()=>reject('read');
+  fr.readAsArrayBuffer(file);
+});}
+
+/* ============================ model ============================ */
+// model = { periods:[{key,label,start,hasWh,hasWeb}], cells:{periodKey:{seriesKey:{series,whU,whStock,whSku,webU,webRev}}}, aup:{seriesKey:price} }
+let model=null, channel='all', periodSel='ALL', sortK='units', asc=false, lastRows=[];
+
+function buildModel(whSets, webSets){
+  const cells={}, pmeta={}, webTot={}, webUnits={};
+  function ensure(pk,sk,name){ if(!cells[pk])cells[pk]={}; if(!cells[pk][sk])cells[pk][sk]={series:name,whU:0,whStock:0,whSku:0,webU:0,webRev:0}; return cells[pk][sk]; }
+  whSets.forEach(d=>{ pmeta[d.period.key]=pmeta[d.period.key]||{...d.period,hasWh:false,hasWeb:false}; pmeta[d.period.key].hasWh=true;
+    for(const sk in d.map){const m=d.map[sk];const c=ensure(d.period.key,sk,m.series);c.whU+=m.u;c.whStock+=m.stock;c.whSku+=m.sku;} });
+  webSets.forEach(d=>{ pmeta[d.period.key]=pmeta[d.period.key]||{...d.period,hasWh:false,hasWeb:false}; pmeta[d.period.key].hasWeb=true;
+    for(const sk in d.map){const m=d.map[sk];const c=ensure(d.period.key,sk,m.series);c.webU+=m.u;c.webRev+=m.rev;
+      webTot[sk]=(webTot[sk]||0)+m.rev; webUnits[sk]=(webUnits[sk]||0)+m.u;} });
+  const aup={}; for(const sk in webUnits){ if(webUnits[sk]>0) aup[sk]=webTot[sk]/webUnits[sk]; }
+  const periods=Object.values(pmeta).sort((a,b)=>a.start.localeCompare(b.start));
+  return {periods,cells,aup};
 }
 
-function readWarehouse(file){
-  return new Promise((resolve,reject)=>{
-    const fr=new FileReader();
-    fr.onload=e=>{
-      try{
-        const wb=XLSX.read(e.target.result,{type:'array'});
-        // find the detail sheet: a row containing "serie" AND "ventes totales"
-        let best=null;
-        for(const name of wb.SheetNames){
-          const aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:''});
-          for(let r=0;r<Math.min(aoa.length,15);r++){
-            const cells=aoa[r].map(c=>norm(c));
-            const hasSerie=cells.some(c=>/^s[ée]?rie$/.test(c)||c==='serie'||c==='série');
-            const hasVT=cells.some(c=>c==='ventes totales');
-            if(hasSerie&&hasVT){ best={aoa,headerRow:r}; break; }
-          }
-          if(best) break;
-        }
-        if(!best) return reject('sheet');
-        const H=best.aoa[best.headerRow].map(c=>norm(c));
-        const col=(pats)=>{for(const p of pats){const i=H.findIndex(h=>p.test(h));if(i>=0)return i;}return -1;};
-        const iSerie=col([/^serie$/,/^série$/,/serie/]);
-        const iUnits=col([/^ventes totales$/]);
-        const iStock=col([/stock/]);
-        const iRef=col([/^r[ée]f[ée]rence$/,/reference/]);
-        const map={};
-        for(let r=best.headerRow+1;r<best.aoa.length;r++){
-          const row=best.aoa[r];
-          const sName=row[iSerie];
-          if(sName==null||sName.toString().trim()==='') continue;
-          const key=norm(sName);
-          if(!map[key]) map[key]={series:sName.toString().trim(),u:0,sku:0,stock:0};
-          map[key].u+= iUnits>=0?parseNum(row[iUnits]):0;
-          map[key].stock+= iStock>=0?parseNum(row[iStock]):0;
-          map[key].sku++;
-        }
-        resolve(map);
-      }catch(err){reject(err);}
-    };
-    fr.onerror=()=>reject('read');
-    fr.readAsArrayBuffer(file);
-  });
+// channel value for one cell
+function cellVal(c,ch,aup){
+  const a = c.series_aup;
+  if(ch==='b2c') return {u:c.webU, rev:c.webRev, real:true};
+  if(ch==='all'){ const u=c.whU; return {u, rev:(a!=null?a*u:0), real:false}; }
+  // b2b
+  const u=Math.max(0, c.whU - c.webU); return {u, rev:(a!=null?a*u:0), real:false};
 }
 
-/* ============ build report ============ */
-function build(whMap, webMap){
-  const keys=new Set([...Object.keys(whMap),...Object.keys(webMap)]);
-  const rows=[];
-  keys.forEach(k=>{
-    const w=webMap[k], x=whMap[k];
-    const wu=w?w.u:0, wr=w?w.rev:0, wp=w?w.p:0;
-    const xu=x?x.u:0, xs=x?x.stock:0, xk=x?x.sku:0;
-    const aup= wu>0? wr/wu : null;
-    const est= aup!=null? aup*xu : null;
-    rows.push({
-      series:(x?x.series:w.series), web_units:wu, web_rev:wr, web_products:wp,
-      wh_units:xu, wh_skus:xk, wh_stock:xs, aup:aup, est_rev:est,
-      in_both: !!(w&&x&&wu>0)
-    });
+// aggregate rows for selected channel+period
+function compute(){
+  const M=model, ch=channel;
+  const pk = periodSel; // 'ALL' or a key
+  const usePeriods = M.periods.filter(p=> pk==='ALL' ? true : p.key===pk).map(p=>p.key);
+  const bySeries={};
+  usePeriods.forEach(p=>{ const cs=M.cells[p]; if(!cs)return;
+    for(const sk in cs){ const c=cs[sk]; c.series_aup=M.aup[sk]!=null?M.aup[sk]:null;
+      const v=cellVal(c,ch,M.aup[sk]);
+      if(!bySeries[sk]) bySeries[sk]={series:c.series, units:0, rev:0, real:(ch==='b2c'), b2c_units:0, b2b_units:0, all_units:0, stock:0, aup:M.aup[sk]!=null?M.aup[sk]:null, hasWeb:false, hasWh:false};
+      const o=bySeries[sk];
+      o.units+=v.u; o.rev+=v.rev;
+      o.b2c_units+=c.webU; o.all_units+=c.whU; o.b2b_units+=Math.max(0,c.whU-c.webU);
+      o.stock+=c.whStock; if(c.webU>0)o.hasWeb=true; if(c.whU>0)o.hasWh=true;
+    }
   });
-  rows.sort((a,b)=>b.wh_units-a.wh_units);
-  const T={
-    web_units:rows.reduce((s,r)=>s+r.web_units,0),
-    web_rev:rows.reduce((s,r)=>s+r.web_rev,0),
-    wh_units:rows.reduce((s,r)=>s+r.wh_units,0),
-    wh_stock:rows.reduce((s,r)=>s+r.wh_stock,0),
-    est_rev:rows.reduce((s,r)=>s+(r.est_rev||0),0),
-    n_series:rows.length,
-    n_both:rows.filter(r=>r.in_both).length
-  };
-  return {rows,totals:T};
+  const rows=Object.values(bySeries).map(o=>({...o, in_both:o.hasWeb&&o.hasWh}));
+  rows.sort((a,b)=>b.units-a.units);
+  const T={ units:rows.reduce((s,r)=>s+r.units,0), rev:rows.reduce((s,r)=>s+r.rev,0),
+    stock:rows.reduce((s,r)=>s+r.stock,0), nseries:rows.filter(r=>r.units>0).length,
+    allUnits:rows.reduce((s,r)=>s+r.all_units,0), b2cUnits:rows.reduce((s,r)=>s+r.b2c_units,0) };
+  // time series across all periods (respect channel; ignore period filter to show full timeline)
+  const time=M.periods.map(p=>{ const cs=M.cells[p.key]||{}; let u=0,rev=0;
+    for(const sk in cs){ const c=cs[sk]; c.series_aup=M.aup[sk]!=null?M.aup[sk]:null; const v=cellVal(c,ch,M.aup[sk]); u+=v.u; rev+=v.rev; }
+    return {label:p.label, units:u, rev:rev};
+  });
+  return {rows,totals:T,time};
 }
 
-/* ============ render ============ */
-let report=null, sortK='wh_units', asc=false;
+/* ============================ render ============================ */
+function buildChannelSeg(){
+  const L=t(), seg=document.getElementById('segChannel');
+  const opts=[['all',L.ch_all],['b2c',L.ch_b2c],['b2b',L.ch_b2b]];
+  seg.innerHTML=opts.map(o=>'<button data-ch="'+o[0]+'" class="'+(channel===o[0]?'on':'')+'">'+o[1]+'</button>').join('');
+  seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{channel=b.dataset.ch;buildChannelSeg();render();});
+}
+function buildPeriodSel(){
+  const L=t(), sel=document.getElementById('selPeriod');
+  let html='<option value="ALL">'+L.period_all+'</option>';
+  model.periods.forEach(p=>html+='<option value="'+p.key+'"'+(periodSel===p.key?' selected':'')+'>'+p.label+(p.hasWh&&p.hasWeb?'':(p.hasWeb?' · B2C':' · '+L.ch_all))+'</option>');
+  sel.innerHTML=html; sel.value=periodSel;
+}
+function onPeriod(){ periodSel=document.getElementById('selPeriod').value; render(); }
+
 function render(){
-  if(!report) return;
+  if(!model) return;
   document.getElementById('report').style.display='block';
-  const T=report.totals, L=t();
-  const pcs=L.pieces;
-  const kvals=[
-    fmt(T.web_rev)+' €',
-    fmt(T.wh_units)+' '+pcs,
-    (T.wh_units? (T.web_units/T.wh_units*100):0).toFixed(1)+' %',
-    fmt(T.est_rev)+' €',
-    T.n_both+' / '+T.n_series,
-    fmt(T.wh_stock)+' '+pcs
-  ];
-  document.getElementById('kpis').innerHTML=kvals.map((v,i)=>
-    '<div class="kpi"><div class="lab">'+L.kpi[i]+'</div><div class="val num">'+v+'</div><div class="note">'+L.kpi_note[i]+'</div></div>').join('');
+  const L=t(), R=compute(); lastRows=R.rows; const T=R.totals;
+  // period mismatch warning
+  const wbox=document.getElementById('warnPeriod');
+  const webP=model.periods.filter(p=>p.hasWeb), whP=model.periods.filter(p=>p.hasWh);
+  const overlap=model.periods.some(p=>p.hasWeb&&p.hasWh);
+  if((channel==='b2b'||channel==='all')&&webP.length&&whP.length&&!overlap){
+    wbox.style.display='block';
+    wbox.innerHTML=L.warn_period.replace('{wp}',webP.map(p=>p.label).join(', ')).replace('{hp}',whP.map(p=>p.label).join(', '));
+  } else wbox.style.display='none';
 
-  // bars
-  function bars(elId,data,f1,f2,c1,c2){
-    const vals=data.flatMap(r=>[f1(r),f2(r)]).filter(v=>v>0);
-    const mx=Math.max(1,...vals);
-    const w=v=>v<=0?0:(Math.log10(v+1)/Math.log10(mx+1)*100);
+  // KPIs
+  const revNote = (channel==='b2c')?L.kpi_rev_real:L.kpi_rev_est;
+  const share = T.allUnits>0 ? (T.b2cUnits/T.allUnits*100) : null;
+  const avg = T.units>0 ? T.rev/T.units : null;
+  const kv=[
+    [L.kpi[0], fmt(T.units)+' '+L.pieces, L.kpi_note_units],
+    [L.kpi[1], fmt(T.rev)+' €', revNote],
+    [L.kpi[2], (avg==null?'—':avg.toFixed(2)+' €'), L.kpi_note[2]],
+    [L.kpi[3], fmt(T.nseries), L.kpi_note[3]],
+    [L.kpi[4], fmt(T.stock)+' '+L.pieces, L.kpi_note[4]],
+    [L.kpi[5], (share==null?'—':share.toFixed(1)+' %'), L.kpi_note[5]]
+  ];
+  document.getElementById('kpis').innerHTML=kv.map(k=>'<div class="kpi"><div class="lab">'+k[0]+'</div><div class="val num">'+k[1]+'</div><div class="note">'+k[2]+'</div></div>').join('');
+
+  // dual bars, each metric scaled to its own max (linear)
+  function bars2(elId,data,labf,f1,f2,c1,c2){
+    const m1=Math.max(1,...data.map(f1)), m2=Math.max(1,...data.map(f2));
     document.getElementById(elId).innerHTML=data.map(r=>{
       const a=f1(r),b=f2(r);
-      return '<div class="brow"><div class="blab" title="'+r.series+'">'+r.series+'</div><div>'
-        +'<div class="bline"><div class="bbar" style="width:'+w(a)+'%;min-width:'+(a>0?3:0)+'px;background:'+c1+'"></div><span class="bval">'+fmt(a)+'</span></div>'
-        +'<div class="bline"><div class="bbar" style="width:'+w(b)+'%;min-width:'+(b>0?3:0)+'px;background:'+c2+'"></div><span class="bval">'+fmt(b)+'</span></div>'
+      return '<div class="brow"><div class="blab" title="'+labf(r)+'">'+labf(r)+'</div><div>'
+        +'<div class="bline"><div class="bbar" style="width:'+(a/m1*100)+'%;min-width:'+(a>0?3:0)+'px;background:'+c1+'"></div><span class="bval">'+fmt(a)+'</span></div>'
+        +'<div class="bline"><div class="bbar" style="width:'+(b/m2*100)+'%;min-width:'+(b>0?3:0)+'px;background:'+c2+'"></div><span class="bval">'+fmt(b)+' €</span></div>'
         +'</div></div>';
     }).join('');
   }
-  const topU=[...report.rows].sort((a,b)=>b.wh_units-a.wh_units).slice(0,14);
-  bars('cUnits',topU,r=>r.wh_units,r=>r.web_units,'#ff7a59','#4f9dff');
-  const topR=[...report.rows].filter(r=>r.est_rev).sort((a,b)=>b.est_rev-a.est_rev).slice(0,14);
-  bars('cRev',topR,r=>r.web_rev,r=>r.est_rev,'#4f9dff','#34d399');
+  bars2('cTime', R.time, r=>r.label, r=>r.units, r=>r.rev, '#ff7a59','#34d399');
+  const topS=[...R.rows].sort((a,b)=>b.units-a.units).slice(0,14);
+  bars2('cSeries', topS, r=>r.series, r=>r.units, r=>r.rev, '#ff7a59','#34d399');
 
+  // table title
+  const chName={all:L.ch_all,b2c:L.ch_b2c,b2b:L.ch_b2b}[channel];
+  const pdName = periodSel==='ALL'? L.period_all : (model.periods.find(p=>p.key===periodSel)||{}).label;
+  document.getElementById('tblTitle').textContent=L.tbl_title.replace('{ch}',chName).replace('{pd}',pdName);
   drawTable();
 }
 function drawTable(){
   const L=t();
-  const rows=[...report.rows].sort((a,b)=>{
-    let x=a[sortK],y=b[sortK];
-    if(typeof x==='string') return asc?x.localeCompare(y):y.localeCompare(x);
-    return asc?((x||0)-(y||0)):((y||0)-(x||0));
-  });
+  const rows=[...lastRows].sort((a,b)=>{let x=a[sortK],y=b[sortK];
+    if(typeof x==='string')return asc?x.localeCompare(y):y.localeCompare(x);
+    return asc?((x||0)-(y||0)):((y||0)-(x||0));});
   document.querySelector('#tbl tbody').innerHTML=rows.map(r=>
     '<tr><td>'+r.series+'</td>'
-    +'<td class="num">'+fmt(r.web_units)+'</td>'
-    +'<td class="num">'+fmt(r.web_rev)+'</td>'
+    +'<td class="num">'+fmt(r.units)+'</td>'
+    +'<td class="num">'+fmt(r.rev)+'</td>'
     +'<td class="num">'+(r.aup==null?'—':r.aup.toFixed(2))+'</td>'
-    +'<td class="num">'+fmt(r.wh_units)+'</td>'
-    +'<td class="num">'+fmt(r.wh_skus)+'</td>'
-    +'<td class="num">'+fmt(r.wh_stock)+'</td>'
-    +'<td class="num">'+fmt(r.est_rev)+'</td>'
+    +'<td class="num">'+fmt(r.b2c_units)+'</td>'
+    +'<td class="num">'+fmt(r.b2b_units)+'</td>'
+    +'<td class="num">'+fmt(r.stock)+'</td>'
     +'<td><span class="tag '+(r.in_both?'t-both':'t-no')+'">'+(r.in_both?L.badge_both:L.badge_no)+'</span></td></tr>'
   ).join('');
 }
 
-/* ============ file handling ============ */
-let whFileObj=null, webFileObj=null;
+/* ============================ file handling ============================ */
+let whFiles=[], webFiles=[];
 function wire(dropId,inputId,labelId,kind){
   const drop=document.getElementById(dropId), inp=document.getElementById(inputId), lbl=document.getElementById(labelId);
-  inp.addEventListener('change',()=>{ if(inp.files[0]) setFile(inp.files[0],kind,lbl); });
+  inp.addEventListener('change',()=>addFiles([...inp.files],kind,lbl));
   drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag');});
   drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
-  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');if(e.dataTransfer.files[0])setFile(e.dataTransfer.files[0],kind,lbl);});
+  drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');addFiles([...e.dataTransfer.files],kind,lbl);});
 }
-function setFile(f,kind,lbl){
-  if(kind==='wh') whFileObj=f; else webFileObj=f;
-  lbl.textContent='✓ '+f.name;
-  document.getElementById('runBtn').disabled=!(whFileObj&&webFileObj);
+function addFiles(files,kind,lbl){
+  const arr = kind==='wh'?whFiles:webFiles;
+  files.forEach(f=>arr.push(f));
+  lbl.innerHTML=arr.map(f=>'✓ '+f.name+' <span style="color:var(--mut)">('+parsePeriod(f.name).label+')</span>').join('<br>');
+  document.getElementById('runBtn').disabled=!(whFiles.length||webFiles.length);
   msg('');
 }
-function msg(text,cls){const m=document.getElementById('msg');m.textContent=text;m.className='msg '+(cls||'');}
+function msg(text,cls){const m=document.getElementById('msg');m.innerHTML=text;m.className='msg '+(cls||'');}
 
 async function run(){
-  if(!whFileObj||!webFileObj){msg(t().msg_need,'err');return;}
+  if(!whFiles.length&&!webFiles.length){msg(t().msg_need,'err');return;}
   msg('…');
-  let whMap,webMap;
-  try{ whMap=await readWarehouse(whFileObj); }catch(e){ msg(t().msg_wh_err,'err'); return; }
-  try{ webMap=await readWebsite(webFileObj); }catch(e){ msg(t().msg_web_err,'err'); return; }
-  report=build(whMap,webMap);
-  render();
+  const whSets=[], webSets=[];
+  for(const f of whFiles){ try{ const map=await readWarehouse(f); whSets.push({period:parsePeriod(f.name),map}); }catch(e){ msg(t().msg_wh_err+' ('+f.name+')','err'); return; } }
+  for(const f of webFiles){ try{ const map=await readWebsite(f); webSets.push({period:parsePeriod(f.name),map}); }catch(e){ msg(t().msg_web_err+' ('+f.name+')','err'); return; } }
+  model=buildModel(whSets,webSets);
+  // default channel: if only web -> b2c, if only wh -> all
+  if(!whSets.length) channel='b2c'; else if(!webSets.length) channel='all'; else channel='all';
+  periodSel='ALL';
+  buildChannelSeg(); buildPeriodSel(); render();
   document.getElementById('dlBtn').style.display='inline-block';
-  msg(t().msg_ok.replace('{n}',report.totals.n_series),'ok');
+  msg(t().msg_ok.replace('{n}',compute().rows.length).replace('{p}',model.periods.length),'ok');
   document.getElementById('report').scrollIntoView({behavior:'smooth'});
 }
 
 function downloadCsv(){
-  if(!report) return;
-  const h=['Series','Web_units','Web_revenue_EUR','Avg_price_EUR','WH_units','WH_skus','WH_stock','Est_revenue_EUR','Match'];
+  if(!model)return; const R=compute(), L=t();
+  const chName={all:'all',b2c:'b2c',b2b:'b2b'}[channel];
+  const pdName=periodSel==='ALL'?'all_periods':periodSel;
+  const h=['Series','Units_'+chName,'Revenue_EUR','Avg_price_EUR','B2C_units','B2B_units','All_units','Stock','Link'];
   const lines=[h.join(',')];
-  report.rows.forEach(r=>{
-    lines.push([
-      '"'+r.series.replace(/"/g,'""')+'"',
-      r.web_units, r.web_rev.toFixed(2), r.aup==null?'':r.aup.toFixed(2),
-      r.wh_units, r.wh_skus, r.wh_stock, r.est_rev==null?'':r.est_rev.toFixed(2),
-      r.in_both?'both':'wh_only'
-    ].join(','));
-  });
+  R.rows.forEach(r=>lines.push(['"'+r.series.replace(/"/g,'""')+'"',Math.round(r.units),r.rev.toFixed(2),r.aup==null?'':r.aup.toFixed(2),Math.round(r.b2c_units),Math.round(r.b2b_units),Math.round(r.all_units),Math.round(r.stock),r.in_both?'both':'one'].join(',')));
   const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='bestform_report.csv';
-  a.click();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='bestform_report_'+chName+'_'+pdName+'.csv'; a.click();
 }
 
-/* ============ init ============ */
+/* ============================ init ============================ */
 wire('dropWh','whInput','whFile','wh');
 wire('dropWeb','webInput','webFile','web');
 document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(k===sortK)asc=!asc;else{sortK=k;asc=false;}drawTable();});
